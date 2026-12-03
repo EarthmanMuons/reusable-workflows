@@ -224,7 +224,7 @@ jobs:
     needs:
       - create_draft_release
     if: ${{ inputs.build_ios_ipa }}
-    runs-on: macos-26
+    runs-on: xcode-27
     environment: signing
     steps:
       - name: Checkout source code
