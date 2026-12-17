@@ -18,7 +18,7 @@ jobs:
           persist-credentials: false
 
       - name: Lint GitHub Actions workflow files
-        uses: raven-actions/actionlint@3d39aea434753780c3b3d4a1a31c854b4dbf49d7
+        uses: raven-actions/actionlint@b2c081142d48083ced1b35912160cab58b91b816
         with:
           group-result: false
           # TODO: actionlint 1.7.12 doesn't support the July 2026 self-repository syntax
