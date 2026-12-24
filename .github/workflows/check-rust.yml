@@ -86,7 +86,7 @@ jobs:
         timeout-minutes: 5
 
       - name: Install cargo-nextest
-        uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457
+        uses: taiki-e/install-action@501bf3595e5fdb7b77ce4ef5d2296dfecfe6602c
         with:
           tool: cargo-nextest
 
@@ -140,7 +140,7 @@ jobs:
         timeout-minutes: 5
 
       - name: Install cargo-nextest
-        uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457
+        uses: taiki-e/install-action@501bf3595e5fdb7b77ce4ef5d2296dfecfe6602c
         with:
           tool: cargo-nextest
 
