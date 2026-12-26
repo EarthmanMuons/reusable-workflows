@@ -4,6 +4,8 @@ on:
   # Allow manually running this workflow.
   workflow_dispatch:
 
+permissions: {}
+
 jobs:
   flush_caches:
     name: flush caches
