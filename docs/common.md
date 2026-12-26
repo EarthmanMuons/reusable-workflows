@@ -61,9 +61,21 @@ without duplicating filter logic.
 
 - `pull-requests: read`
 
+**Inputs**
+
+| Name            | Required | Default |
+| --------------- | -------- | ------- |
+| `extra_filters` | false    | `""`    |
+
+`extra_filters` adds project-specific filters to the built-in ones, written in
+the paths-filter YAML syntax. Filter names must not repeat a built-in name.
+
 **Outputs**
 
-For each filter name listed below:
+`changes` is a JSON array with the name of every filter that matched, including
+those from `extra_filters`, which have no outputs of their own.
+
+For each built-in filter name listed below:
 
 - `<filter>` is set to `'true'` if **any** changed file matches the filter
   rules, otherwise `'false'`.
@@ -97,6 +109,28 @@ jobs:
     uses: EarthmanMuons/reusable-workflows/.github/workflows/check-spelling.yml@main
     with:
       files: ${{ needs.detect_changed_files.outputs.added_or_modified_files }}
+```
+
+**Usage with project-specific filters**
+
+```yml
+jobs:
+  detect_changed_files:
+    permissions:
+      pull-requests: read
+    uses: EarthmanMuons/reusable-workflows/.github/workflows/detect-changed-files.yml@main
+    with:
+      extra_filters: |
+        site:
+          - 'docs/site/**'
+          - 'package-lock.json'
+
+  check_site:
+    needs: detect_changed_files
+    if: contains(fromJson(needs.detect_changed_files.outputs.changes), 'site')
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "The site changed."
 ```
 
 ---

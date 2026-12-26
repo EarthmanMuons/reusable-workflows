@@ -2,11 +2,17 @@ name: detect changed files
 
 on:
   workflow_call:
+    inputs:
+      extra_filters:
+        type: string
+        default: ""
     outputs:
       added_or_modified:
         value: ${{ jobs.filter_changes.outputs.added_or_modified }}
       added_or_modified_files:
         value: ${{ jobs.filter_changes.outputs.added_or_modified_files }}
+      changes:
+        value: ${{ jobs.filter_changes.outputs.changes }}
       css:
         value: ${{ jobs.filter_changes.outputs.css }}
       css_files:
@@ -50,6 +56,7 @@ jobs:
       added_or_modified: ${{ steps.filter.outputs.added_or_modified }}
       added_or_modified_files:
         ${{ steps.filter.outputs.added_or_modified_files }}
+      changes: ${{ steps.filter.outputs.changes }}
       css: ${{ steps.filter.outputs.css }}
       css_files: ${{ steps.filter.outputs.css_files }}
       flutter: ${{ steps.filter.outputs.flutter }}
@@ -103,12 +110,14 @@ jobs:
             zig:
               - '**/*.zig'
               - '**/*.zon'
+            ${{ inputs.extra_filters }}
 
       - name: Annotate workflow run with changed file categories
         env:
           ADDED_OR_MODIFIED: ${{ steps.filter.outputs.added_or_modified }}
           ADDED_OR_MODIFIED_FILES:
             ${{ steps.filter.outputs.added_or_modified_files }}
+          CHANGES: ${{ steps.filter.outputs.changes }}
           CSS: ${{ steps.filter.outputs.css }}
           CSS_FILES: ${{ steps.filter.outputs.css_files }}
           FLUTTER: ${{ steps.filter.outputs.flutter }}
@@ -165,3 +174,6 @@ jobs:
           emit_category "Python" "${PYTHON}" "${PYTHON_FILES}"
           emit_category "Rust" "${RUST}" "${RUST_FILES}"
           emit_category "Zig" "${ZIG}" "${ZIG_FILES}"
+
+          echo "::notice::Matched filters: ${CHANGES}"
+          echo "- Matched filters: \`${CHANGES}\`" >>"$GITHUB_STEP_SUMMARY"
