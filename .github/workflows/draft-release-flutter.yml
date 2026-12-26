@@ -80,7 +80,6 @@ jobs:
     permissions:
       contents: write
     outputs:
-      upload_url: ${{ steps.gh_release.outputs.upload_url }}
       url: ${{ steps.gh_release.outputs.url }}
     steps:
       - name: Checkout source code
@@ -94,9 +93,10 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" \
+          url="$(gh release create "${GITHUB_REF_NAME}" \
             --draft \
-            --generate-notes
+            --generate-notes)"
+          echo "url=${url}" >>"$GITHUB_OUTPUT"
 
       - name: Annotate workflow run with draft release URL
         env:
@@ -344,10 +344,10 @@ jobs:
       - name: Upload release assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          DRAFT_RELEASE_UPLOAD_URL: ${{ needs.create_draft_release.outputs.upload_url }}
+          DRAFT_RELEASE_URL: ${{ needs.create_draft_release.outputs.url }}
         run: |
           set -euo pipefail
-          echo "Uploading assets to: ${DRAFT_RELEASE_UPLOAD_URL}"
+          echo "Uploading assets to: ${DRAFT_RELEASE_URL}"
           ls -la dist/
           gh release upload "$GITHUB_REF_NAME" dist/* --clobber
           {
