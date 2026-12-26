@@ -22,7 +22,6 @@ jobs:
     name: create draft release
     runs-on: ubuntu-latest
     outputs:
-      upload_url: ${{ steps.gh_release.outputs.upload_url }}
       url: ${{ steps.gh_release.outputs.url }}
     steps:
       - name: Checkout source code
@@ -36,9 +35,10 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" \
+          url="$(gh release create "${GITHUB_REF_NAME}" \
             --draft \
-            --generate-notes
+            --generate-notes)"
+          echo "url=${url}" >>"$GITHUB_OUTPUT"
 
       - name: Annotate workflow run with draft release URL
         env:
@@ -117,7 +117,7 @@ jobs:
       - name: Uploading release assets
         env:
           INPUTS_PACKAGE: ${{ inputs.package }}
-          NEEDS_CREATE_DRAFT_RELEASE_OUTPUTS_UPLOAD_URL: ${{ needs.create_draft_release.outputs.upload_url }}
+          NEEDS_CREATE_DRAFT_RELEASE_OUTPUTS_URL: ${{ needs.create_draft_release.outputs.url }}
         run: |
           if [[ "${{ matrix.os }}" == "windows-latest" ]]; then
             extension="zip"
@@ -125,6 +125,6 @@ jobs:
             extension="tar.gz"
           fi
           filename="${INPUTS_PACKAGE}-${GITHUB_REF_NAME:1}-${{ matrix.target }}.${extension}"
-          echo "Uploading ${filename} to: ${NEEDS_CREATE_DRAFT_RELEASE_OUTPUTS_UPLOAD_URL}"
+          echo "Uploading ${filename} to: ${NEEDS_CREATE_DRAFT_RELEASE_OUTPUTS_URL}"
           gh release upload "$GITHUB_REF_NAME" "target/dist/${filename}"
           echo ":arrow_up: Uploaded release asset ${filename}" >>"$GITHUB_STEP_SUMMARY"
