@@ -9,7 +9,7 @@ on:
         type: string
 
 permissions:
-  contents: write
+  contents: read
 
 env:
   CARGO_INCREMENTAL: 0
@@ -21,8 +21,9 @@ jobs:
   create_draft_release:
     name: create draft release
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     outputs:
-      upload_url: ${{ steps.gh_release.outputs.upload_url }}
       url: ${{ steps.gh_release.outputs.url }}
     steps:
       - name: Checkout source code
@@ -36,9 +37,10 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" \
+          url="$(gh release create "${GITHUB_REF_NAME}" \
             --draft \
-            --generate-notes
+            --generate-notes)"
+          echo "url=${url}" >>"$GITHUB_OUTPUT"
 
       - name: Annotate workflow run with draft release URL
         env:
@@ -76,8 +78,8 @@ jobs:
             os: ubuntu-latest
             build_tool: cargo
     runs-on: ${{ matrix.os }}
-    env:
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    permissions:
+      contents: write
     steps:
       - name: Checkout source code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -107,24 +109,30 @@ jobs:
           tool: cross
 
       - name: Building release assets
+        env:
+          MATRIX_BUILD_TOOL: ${{ matrix.build_tool }}
+          MATRIX_TARGET: ${{ matrix.target }}
         run: |
-          if [[ "${{ matrix.build_tool }}" == "cross" ]]; then
-          	cargo xtask dist --target "${{ matrix.target }}" --cross
+          if [[ "${MATRIX_BUILD_TOOL}" == "cross" ]]; then
+            cargo xtask dist --target "${MATRIX_TARGET}" --cross
           else
-          	cargo xtask dist --target "${{ matrix.target }}"
+            cargo xtask dist --target "${MATRIX_TARGET}"
           fi
 
       - name: Uploading release assets
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           INPUTS_PACKAGE: ${{ inputs.package }}
-          NEEDS_CREATE_DRAFT_RELEASE_OUTPUTS_UPLOAD_URL: ${{ needs.create_draft_release.outputs.upload_url }}
+          MATRIX_OS: ${{ matrix.os }}
+          MATRIX_TARGET: ${{ matrix.target }}
+          NEEDS_CREATE_DRAFT_RELEASE_OUTPUTS_URL: ${{ needs.create_draft_release.outputs.url }}
         run: |
-          if [[ "${{ matrix.os }}" == "windows-latest" ]]; then
+          if [[ "${MATRIX_OS}" == "windows-latest" ]]; then
             extension="zip"
           else
             extension="tar.gz"
           fi
-          filename="${INPUTS_PACKAGE}-${GITHUB_REF_NAME:1}-${{ matrix.target }}.${extension}"
-          echo "Uploading ${filename} to: ${NEEDS_CREATE_DRAFT_RELEASE_OUTPUTS_UPLOAD_URL}"
+          filename="${INPUTS_PACKAGE}-${GITHUB_REF_NAME:1}-${MATRIX_TARGET}.${extension}"
+          echo "Uploading ${filename} to: ${NEEDS_CREATE_DRAFT_RELEASE_OUTPUTS_URL}"
           gh release upload "$GITHUB_REF_NAME" "target/dist/${filename}"
           echo ":arrow_up: Uploaded release asset ${filename}" >>"$GITHUB_STEP_SUMMARY"

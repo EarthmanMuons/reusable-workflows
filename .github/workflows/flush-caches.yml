@@ -20,6 +20,6 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh cache delete --all \
-            --repo "${{ github.repository }}" \
+            --repo "${GITHUB_REPOSITORY}" \
             --ref "${GITHUB_REF}" \
             --succeed-on-no-caches
