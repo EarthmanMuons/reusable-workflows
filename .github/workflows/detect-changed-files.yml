@@ -54,8 +54,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       added_or_modified: ${{ steps.filter.outputs.added_or_modified }}
-      added_or_modified_files:
-        ${{ steps.filter.outputs.added_or_modified_files }}
+      added_or_modified_files: ${{ steps.filter.outputs.added_or_modified_files }}
       changes: ${{ steps.filter.outputs.changes }}
       css: ${{ steps.filter.outputs.css }}
       css_files: ${{ steps.filter.outputs.css_files }}
@@ -115,8 +114,7 @@ jobs:
       - name: Annotate workflow run with changed file categories
         env:
           ADDED_OR_MODIFIED: ${{ steps.filter.outputs.added_or_modified }}
-          ADDED_OR_MODIFIED_FILES:
-            ${{ steps.filter.outputs.added_or_modified_files }}
+          ADDED_OR_MODIFIED_FILES: ${{ steps.filter.outputs.added_or_modified_files }}
           CHANGES: ${{ steps.filter.outputs.changes }}
           CSS: ${{ steps.filter.outputs.css }}
           CSS_FILES: ${{ steps.filter.outputs.css_files }}

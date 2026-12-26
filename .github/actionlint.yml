@@ -2,3 +2,9 @@ self-hosted-runner:
   # GitHub-hosted label missing from actionlint 1.7.12.
   labels:
     - xcode-27
+
+paths:
+  .github/workflows/*.yml:
+    ignore:
+      # GitHub's self-repository syntax, which actionlint 1.7.12 rejects.
+      - 'reusable workflow call "\$/\.github/workflows/[^"@]+\.yml" at "uses" is not following the format'
